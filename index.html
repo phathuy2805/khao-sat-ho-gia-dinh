@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phiếu Khảo Sát Hộ Gia Đình</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .hdr-actions { display: flex; gap: 6px; }
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--primary); border-color: var(--primary); }
+    main { max-width: 680px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .3px;
+      color: var(--primary-dark);
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .req { color: var(--danger); }
+    input[type="text"], input[type="tel"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
+    .btn-outline { background: #fff; border-color: var(--border); color: #334155; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.on {
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .member-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .member-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .gps-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .gps-box input { flex: 1; min-width: 110px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 14px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] summary { margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,.06);
+    }
+    .bottom-bar .btn { flex: 1; padding: 12px; font-size: 15px; }
+    .hidden { display: none !important; }
+    .saved-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .saved-item h3 { margin: 0 0 4px 0; font-size: 15px; }
+    .saved-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,.25);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Khảo sát Hộ Gia Đình</h1>
+    <div class="hdr-actions">
+      <button type="button" id="tabFormBtn" class="pill-btn active" onclick="switchTab('form')">Nhập phiếu</button>
+      <button type="button" id="tabListBtn" class="pill-btn" onclick="switchTab('list')">Đã lưu (<span id="savedCount">0</span>)</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main id="viewForm">
+    <!-- Người khảo sát (lưu tự động) -->
+    <div class="card">
+      <div class="card-title">
+        <span>Người khảo sát (tự nhớ)</span>
+        <span class="muted" id="editingBadge"></span>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Họ tên người khảo sát <span class="req">*</span></label>
+          <input type="text" id="HoTenNguoiKhaoSat" placeholder="VD: Lê Tấn Phát" onchange="saveSettings()" />
+        </div>
+        <div class="field">
+          <label>SĐT người khảo sát <span class="req">*</span></label>
+          <input type="tel" id="DienThoaiNguoiKhaoSat" placeholder="VD: 0934144472" onchange="saveSettings()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Mục I: Thông tin hộ -->
+    <div class="card">
+      <div class="card-title">I. Thông tin chủ hộ &amp; Vị trí</div>
+      <div class="row">
+        <div class="field">
+          <label>Tên chủ hộ <span class="req">*</span></label>
+          <input type="text" id="HGD_TenHo" placeholder="NGUYỄN VĂN A" style="text-transform:uppercase" />
+        </div>
+        <div class="field">
+          <label>Số điện thoại / Zalo</label>
+          <input type="tel" id="HGD_Zalo" placeholder="09xxxxxxxx" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Tổ dân phố <span class="req">*</span></label>
+          <input type="text" id="HGD_ToDanPho" value="ấp Long Hậu" placeholder="ấp Long Hậu hoặc Tổ 26" />
+          <div class="chips">
+            <span class="chip" onclick="setTo('ấp Long Hậu')">ấp Long Hậu</span>
+            <span class="chip" onclick="setTo('Tổ ')">Tổ ...</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Địa chỉ (Số nhà, đường, ấp) <span class="req">*</span></label>
+          <input type="text" id="HGD_DiaChi" placeholder="Số nhà / Đường..." />
+          <div class="chips">
+            <span class="chip" onclick="appendAddr('Ấp Long Hậu, xã Cần Giuộc, tỉnh Tây Ninh')">+ Ấp Long Hậu, Cần Giuộc</span>
+            <span class="chip" onclick="appendAddr('2/6 ấp Long Hậu, xã Cần Giuộc, tỉnh Tây Ninh')">+ 2/6 ấp Long Hậu</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tọa độ GPS (Lat / Lng)</label>
+        <div class="gps-box">
+          <input type="number" step="any" id="ToaDo_X" placeholder="Vĩ độ (X)" />
+          <input type="number" step="any" id="ToaDo_Y" placeholder="Kinh độ (Y)" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="getGPS()">Lấy GPS</button>
+        </div>
+        <div id="gpsStatus" class="muted" style="margin-top:4px;">Bấm "Lấy GPS" khi đứng tại nhà dân (cần HTTPS).</div>
+      </div>
+      <div class="field">
+        <label>Ghi chú</label>
+        <input type="text" id="GhiChu" placeholder="Ghi chú thêm (nếu có)" />
+      </div>
+    </div>
+
+    <!-- Mục II: Thành viên gia đình -->
+    <div class="card">
+      <div class="card-title">
+        <span>II. Thành viên gia đình</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyHeadToFirstMember()">Lấy tên Chủ hộ</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addMember()">+ Thêm TV</button>
+        </div>
+      </div>
+      <div id="membersContainer"></div>
+    </div>
+
+    <!-- Mục III: Diện chính sách & Kinh tế -->
+    <div class="card">
+      <details>
+        <summary><span>III. Diện chính sách &amp; Kinh tế (Bấm để mở)</span><span class="muted">Tùy chọn</span></summary>
+        <div class="field">
+          <label>Diện chính sách</label>
+          <div class="chips" id="policyChips">
+            <span class="chip" data-key="TP_HoNgheo" onclick="toggleChip(this)">Hộ nghèo</span>
+            <span class="chip" data-key="TP_HoCanNgheo" onclick="toggleChip(this)">Hộ cận nghèo</span>
+            <span class="chip" data-key="TP_HoNeoDon" onclick="toggleChip(this)">Hộ neo đơn</span>
+            <span class="chip" data-key="TP_HoChinhSach" onclick="toggleChip(this)">Hộ chính sách</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Đối tượng khác</label>
+          <input type="text" id="TP_HoKhac" placeholder="Khác (nếu có)" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Hộ KD - Mặt hàng</label>
+            <input type="text" id="TPKT_HKD_MatHang" placeholder="Tạp hóa, ăn uống..." />
+          </div>
+          <div class="field">
+            <label>Hộ KD - Vốn</label>
+            <input type="text" id="TPKT_HKD_Von" placeholder="Số vốn (nếu có)" />
+          </div>
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label style="margin:0;">Cây trồng</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addSubRow('crops')">+ Cây trồng</button>
+          </div>
+          <div id="cropsContainer"></div>
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label style="margin:0;">Vật nuôi</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addSubRow('livestock')">+ Vật nuôi</button>
+          </div>
+          <div id="livestockContainer"></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Mục IV: Công nghệ số -->
+    <div class="card">
+      <details>
+        <summary><span>IV. Thiết bị &amp; Chuyển đổi số (Bấm để mở)</span><span class="muted">Chọn nhanh</span></summary>
+        <div class="field">
+          <label>Điện thoại thông minh (chọn nhiều)</label>
+          <div class="chips" id="phoneChips">
+            <span class="chip" data-key="DT_Iphone" onclick="toggleChip(this)">iPhone</span>
+            <span class="chip" data-key="DT_Samsung" onclick="toggleChip(this)">Samsung</span>
+            <span class="chip" data-key="DT_Oppo" onclick="toggleChip(this)">Oppo</span>
+            <span class="chip" data-key="DT_Vivo" onclick="toggleChip(this)">Vivo</span>
+            <span class="chip" data-key="DT_Xiaomi" onclick="toggleChip(this)">Xiaomi</span>
+          </div>
+          <input type="text" id="DT_Khac" placeholder="Hãng khác (Realme, Nokia...)" style="margin-top:6px;" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Internet 3G/4G (số lượng/mạng)</label>
+            <input type="text" id="Int_3G" placeholder="VD: 2" />
+          </div>
+          <div class="field">
+            <label>Cáp quang</label>
+            <input type="text" id="Int_CapQuang" placeholder="VNPT / Viettel / FPT" />
+          </div>
+        </div>
+        <div class="chips" style="margin-bottom:10px;">
+          <span class="chip" data-key="Int_Wifi" onclick="toggleChip(this)">Có Wifi</span>
+          <span class="chip" data-key="Int_IsChiaSe" onclick="toggleChip(this)">Chia sẻ Wifi</span>
+        </div>
+        <div class="field">
+          <label>Mạng xã hội</label>
+          <div class="chips">
+            <span class="chip" data-key="MXH_Zalo" onclick="toggleChip(this)">Zalo</span>
+            <span class="chip" data-key="MXH_Facebook" onclick="toggleChip(this)">Facebook</span>
+            <span class="chip" data-key="MXH_Tiktok" onclick="toggleChip(this)">TikTok</span>
+            <span class="chip" data-key="MXH_Instagram" onclick="toggleChip(this)">Instagram</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Mua sắm online</label>
+          <div class="chips">
+            <span class="chip" data-key="MS_IsNhuCau" onclick="toggleChip(this)">Có nhu cầu</span>
+            <span class="chip" data-key="MS_Shopee" onclick="toggleChip(this)">Shopee</span>
+            <span class="chip" data-key="MS_Lazada" onclick="toggleChip(this)">Lazada</span>
+            <span class="chip" data-key="MS_Tiki" onclick="toggleChip(this)">Tiki</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Ngân hàng</label>
+          <div class="chips">
+            <span class="chip" data-key="Bank_Agribank" onclick="toggleChip(this)">Agribank</span>
+            <span class="chip" data-key="Bank_Sacombank" onclick="toggleChip(this)">Sacombank</span>
+            <span class="chip" data-key="Bank_Vietcombank" onclick="toggleChip(this)">Vietcombank</span>
+            <span class="chip" data-key="Bank_BIDV" onclick="toggleChip(this)">BIDV</span>
+            <span class="chip" data-key="Bank_Vietinbank" onclick="toggleChip(this)">Vietinbank</span>
+          </div>
+          <input type="text" id="Bank_Khac" placeholder="Ngân hàng khác (MB, ACB...)" style="margin-top:6px;" />
+        </div>
+        <div class="field">
+          <label>Thanh toán điện tử &amp; Kỹ năng số</label>
+          <div class="chips">
+            <span class="chip" data-key="ThanhToan_QRcode" onclick="toggleChip(this)">QR Code</span>
+            <span class="chip" data-key="ThanhToan_Momo" onclick="toggleChip(this)">MoMo</span>
+            <span class="chip" data-key="ThanhToan_Zalo" onclick="toggleChip(this)">ZaloPay</span>
+            <span class="chip" data-key="ThanhToan_VNPay" onclick="toggleChip(this)">VNPay</span>
+            <span class="chip" data-key="WW_TaiKhoan" onclick="toggleChip(this)">Có TK DVC</span>
+            <span class="chip" data-key="WW_TimKiem" onclick="toggleChip(this)">Biết tìm kiếm</span>
+            <span class="chip" data-key="WW_SuDungGoogleMap" onclick="toggleChip(this)">Google Map</span>
+            <span class="chip" data-key="Yte_SSK" onclick="toggleChip(this)">Sổ SKĐT</span>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Mục V, VI, VII: Nước, Đất, Rác -->
+    <div class="card">
+      <details>
+        <summary><span>V. Nước sạch, Đất ở, Rác thải (Bấm để mở)</span><span class="muted">Chọn nhanh</span></summary>
+        <div class="field">
+          <label>Nước sinh hoạt</label>
+          <div class="chips">
+            <span class="chip" data-key="SuDungNuocCapNuocTapTrung" onclick="toggleChip(this)">Nước máy tập trung</span>
+            <span class="chip" data-key="SuDungNuocSinhHoatGiengKhoan" onclick="toggleChip(this)">Giếng khoan</span>
+            <span class="chip" data-key="SuDungCongTrinhXuLyNuocHoGiaDinh" onclick="toggleChip(this)">Có xử lý nước</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Đất ở nhà ở</label>
+          <div class="chips">
+            <span class="chip" data-key="IsSuDungDatONhaODaCoGGN" onclick="toggleChip(this)">Đã có GCN (Sổ đỏ)</span>
+            <span class="chip" data-key="SuDungDatONhaOChuaCoGCN" onclick="toggleChip(this)">Chưa có GCN</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Thu gom rác thải</label>
+          <div class="chips">
+            <span class="chip" data-key="CoDangKyThuGom" onclick="toggleChip(this)">Có đăng ký thu gom</span>
+            <span class="chip" data-key="KhongDangKyThuGomRac_CamKetTuXuLy" onclick="toggleChip(this)">Không ĐK - Cam kết tự xử lý</span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <main id="viewList" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>Danh sách hộ đã lưu trên điện thoại</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="btn btn-success" onclick="exportJSON()">Tải file JSON</button>
+        <button type="button" class="btn btn-primary" onclick="copyJSON()">Copy JSON</button>
+        <button type="button" class="btn btn-danger" onclick="clearAllSaved()">Xóa tất cả</button>
+      </div>
+      <div id="savedListContainer"></div>
+    </div>
+  </main>
+
+  <div class="bottom-bar" id="bottomBar">
+    <button type="button" class="btn btn-outline" onclick="resetForm()">Làm mới</button>
+    <button type="button" class="btn btn-success" onclick="saveHousehold()">Lưu hộ vào máy</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'khao_sat_ho_gia_dinh_v1';
+    const SETTINGS_KEY = 'khao_sat_settings_v1';
+    let editingIndex = -1;
+    let members = [];
+    let crops = [];
+    let livestock = [];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        if (s.HoTenNguoiKhaoSat) document.getElementById('HoTenNguoiKhaoSat').value = s.HoTenNguoiKhaoSat;
+        if (s.DienThoaiNguoiKhaoSat) document.getElementById('DienThoaiNguoiKhaoSat').value = s.DienThoaiNguoiKhaoSat;
+      } catch {}
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+        HoTenNguoiKhaoSat: document.getElementById('HoTenNguoiKhaoSat').value.trim(),
+        DienThoaiNguoiKhaoSat: document.getElementById('DienThoaiNguoiKhaoSat').value.trim()
+      }));
+    }
+
+    function getSavedList() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+
+    function setSavedList(arr) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      document.getElementById('savedCount').textContent = arr.length;
+    }
+
+    function switchTab(tab) {
+      const isForm = tab === 'form';
+      document.getElementById('viewForm').classList.toggle('hidden', !isForm);
+      document.getElementById('bottomBar').classList.toggle('hidden', !isForm);
+      document.getElementById('viewList').classList.toggle('hidden', isForm);
+      document.getElementById('tabFormBtn').classList.toggle('active', isForm);
+      document.getElementById('tabListBtn').classList.toggle('active', !isForm);
+      if (!isForm) renderSavedList();
+    }
+
+    function toggleChip(el) { el.classList.toggle('on'); }
+    function setTo(val) { document.getElementById('HGD_ToDanPho').value = val; }
+    function appendAddr(suffix) {
+      const el = document.getElementById('HGD_DiaChi');
+      const cur = el.value.trim().replace(/,\s*$/, '');
+      if (!cur) { el.value = suffix; return; }
+      if (!cur.toLowerCase().includes('long hậu')) el.value = `${cur}, ${suffix}`;
+    }
+
+    function getGPS() {
+      const st = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) {
+        st.textContent = 'Trình duyệt không hỗ trợ GPS.';
+        return;
+      }
+      st.textContent = 'Đang lấy tọa độ GPS...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('ToaDo_X').value = pos.coords.latitude.toFixed(6);
+          document.getElementById('ToaDo_Y').value = pos.coords.longitude.toFixed(6);
+          st.textContent = `Đã lấy GPS (sai số ~${Math.round(pos.coords.accuracy)}m)`;
+          showToast('Đã lấy tọa độ GPS!');
+        },
+        (err) => {
+          st.textContent = 'Lỗi lấy GPS: ' + err.message + ' (Kiểm tra quyền Vị trí & HTTPS)';
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function formatDobInput(el) {
+      let digits = el.value.replace(/\D/g, '').slice(0, 8);
+      if (digits.length >= 5) el.value = `${digits.slice(0,2)}/${digits.slice(2,4)}/${digits.slice(4)}`;
+      else if (digits.length >= 3) el.value = `${digits.slice(0,2)}/${digits.slice(2)}`;
+      else el.value = digits;
+    }
+
+    function getAge(dob) {
+      const m = String(dob || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!m) return null;
+      return new Date().getFullYear() - Number(m[3]);
+    }
+
+    function suggestForMember(idx) {
+      const m = members[idx];
+      const age = getAge(m.NgaySinh);
+      if (age === null) { showToast('Nhập Ngày sinh DD/MM/YYYY trước'); return; }
+      const q = (m.QuanHe || '').toLowerCase();
+      if (!m.NgheNghiep) {
+        if (age < 6) m.NgheNghiep = 'Còn nhỏ';
+        else if (age <= 18) m.NgheNghiep = 'Học sinh';
+        else if (age <= 22 && q.includes('con')) m.NgheNghiep = 'Sinh viên';
+        else if (age >= 60) m.NgheNghiep = 'Hết tuổi lao động';
+        else m.NgheNghiep = 'Lao động tự do';
+      }
+      if (!m.TinhTrangHonNhan) {
+        if (age < 18) m.TinhTrangHonNhan = 'Còn nhỏ';
+        else if (q === 'vợ' || q === 'chồng' || q === 'chủ hộ') m.TinhTrangHonNhan = 'Đã kết hôn';
+        else m.TinhTrangHonNhan = age >= 28 ? 'Đã kết hôn' : 'Chưa kết hôn';
+      }
+      if (!m.TrinhDoHocVan) {
+        if (age < 6) m.TrinhDoHocVan = 'Mầm non';
+        else if (age <= 17) m.TrinhDoHocVan = `Lớp ${Math.max(1, age - 5)}`;
+        else m.TrinhDoHocVan = '9/12';
+      }
+      renderMembers();
+      showToast('Đã gợi ý Nghề / Hôn nhân / Học vấn');
+    }
+
+    function addMember(preset) {
+      members.push(preset || {
+        HoTen: '',
+        NgaySinh: '',
+        GioiTinh: 'Nam',
+        QuanHe: members.length === 0 ? 'Chủ hộ' : 'Con',
+        DienThoai: '',
+        NgheNghiep: '',
+        TinhTrangHonNhan: '',
+        TrinhDoHocVan: '',
+        DanToc: 'Kinh',
+        TonGiao: 'Không',
+        ThuongTru_TamTru: 'Thường trú',
+        IsTaiKhoan: false,
+        IsSmartphone: false,
+        ThamGiaBHYT: true,
+        DaThamGiaDaoTaoNghe: false
+      });
+      renderMembers();
+    }
+
+    function copyHeadToFirstMember() {
+      const ten = document.getElementById('HGD_TenHo').value.trim();
+      const sdt = document.getElementById('HGD_Zalo').value.trim();
+      if (!members.length) addMember();
+      if (ten) members[0].HoTen = ten;
+      if (sdt) members[0].DienThoai = sdt;
+      members[0].QuanHe = 'Chủ hộ';
+      renderMembers();
+    }
+
+    function removeMember(idx) {
+      members.splice(idx, 1);
+      renderMembers();
+    }
+
+    function updateMemberField(idx, field, val) {
+      members[idx][field] = val;
+    }
+
+    function renderMembers() {
+      const box = document.getElementById('membersContainer');
+      box.innerHTML = '';
+      members.forEach((m, i) => {
+        const div = document.createElement('div');
+        div.className = 'member-box';
+        div.innerHTML = `
+          <div class="member-hdr">
+            <span>Thành viên #${i + 1} (${m.QuanHe || 'TV'})</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="suggestForMember(${i})">Gợi ý theo tuổi</button>
+              ${members.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeMember(${i})">Xóa</button>` : ''}
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Họ tên <span class="req">*</span></label>
+              <input type="text" value="${esc(m.HoTen)}" oninput="updateMemberField(${i},'HoTen',this.value)" placeholder="Họ và tên" />
+            </div>
+            <div class="field">
+              <label>Ngày sinh (DD/MM/YYYY) <span class="req">*</span></label>
+              <input type="tel" value="${esc(m.NgaySinh)}" oninput="formatDobInput(this);updateMemberField(${i},'NgaySinh',this.value)" placeholder="16/06/1980" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Giới tính</label>
+              <select onchange="updateMemberField(${i},'GioiTinh',this.value)">
+                <option value="Nam" ${m.GioiTinh==='Nam'?'selected':''}>Nam</option>
+                <option value="Nữ" ${m.GioiTinh==='Nữ'?'selected':''}>Nữ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Quan hệ với chủ hộ</label>
+              <select onchange="updateMemberField(${i},'QuanHe',this.value)">
+                ${['Chủ hộ','Vợ','Chồng','Con','Cha','Mẹ','Cháu','Anh','Chị','Em','Khác'].map(q => `<option value="${q}" ${m.QuanHe===q?'selected':''}>${q}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Nghề nghiệp <span class="req">*</span></label>
+              <input type="text" value="${esc(m.NgheNghiep)}" oninput="updateMemberField(${i},'NgheNghiep',this.value)" placeholder="Lao động tự do / Học sinh..." />
+            </div>
+            <div class="field">
+              <label>Tình trạng hôn nhân <span class="req">*</span></label>
+              <select onchange="updateMemberField(${i},'TinhTrangHonNhan',this.value)">
+                <option value="" ${!m.TinhTrangHonNhan?'selected':''}>-- Chọn hoặc bấm Gợi ý --</option>
+                ${['Đã kết hôn','Chưa kết hôn','Còn nhỏ','Góa'].map(h => `<option value="${h}" ${m.TinhTrangHonNhan===h?'selected':''}>${h}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Học vấn</label>
+              <input type="text" value="${esc(m.TrinhDoHocVan)}" oninput="updateMemberField(${i},'TrinhDoHocVan',this.value)" placeholder="9/12, 12/12, Lớp 5..." />
+            </div>
+            <div class="field">
+              <label>SĐT thành viên</label>
+              <input type="tel" value="${esc(m.DienThoai)}" oninput="updateMemberField(${i},'DienThoai',this.value)" placeholder="09xxxxxxxx" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Dân tộc / Tôn giáo</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" value="${esc(m.DanToc)}" oninput="updateMemberField(${i},'DanToc',this.value)" placeholder="Kinh" />
+                <input type="text" value="${esc(m.TonGiao)}" oninput="updateMemberField(${i},'TonGiao',this.value)" placeholder="Không" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Cư trú</label>
+              <select onchange="updateMemberField(${i},'ThuongTru_TamTru',this.value)">
+                <option value="Thường trú" ${m.ThuongTru_TamTru==='Thường trú'?'selected':''}>Thường trú</option>
+                <option value="Tạm trú" ${m.ThuongTru_TamTru==='Tạm trú'?'selected':''}>Tạm trú</option>
+              </select>
+            </div>
+          </div>
+          <div class="chips" style="margin-top:6px;">
+            <span class="chip ${m.IsSmartphone?'on':''}" onclick="updateMemberField(${i},'IsSmartphone',!members[${i}].IsSmartphone);this.classList.toggle('on')">Có Smartphone</span>
+            <span class="chip ${m.IsTaiKhoan?'on':''}" onclick="updateMemberField(${i},'IsTaiKhoan',!members[${i}].IsTaiKhoan);this.classList.toggle('on')">Có VNeID/TK</span>
+            <span class="chip ${m.ThamGiaBHYT?'on':''}" onclick="updateMemberField(${i},'ThamGiaBHYT',!members[${i}].ThamGiaBHYT);this.classList.toggle('on')">Có BHYT</span>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function addSubRow(type, preset) {
+      if (type === 'crops') crops.push(preset || { TenCayTrong: '', DienTich: '', SoLuong: '' });
+      else livestock.push(preset || { TenVatNuoi: '', DienTich: '', SoLuong: '' });
+      renderSubRows();
+    }
+
+    function renderSubRows() {
+      const cBox = document.getElementById('cropsContainer');
+      cBox.innerHTML = crops.map((c, i) => `
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input type="text" placeholder="Tên cây" value="${esc(c.TenCayTrong)}" oninput="crops[${i}].TenCayTrong=this.value" />
+          <input type="text" placeholder="Diện tích" value="${esc(c.DienTich)}" oninput="crops[${i}].DienTich=this.value" style="max-width:95px;" />
+          <button type="button" class="btn btn-danger btn-sm" onclick="crops.splice(${i},1);renderSubRows()">X</button>
+        </div>
+      `).join('');
+      const lBox = document.getElementById('livestockContainer');
+      lBox.innerHTML = livestock.map((v, i) => `
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input type="text" placeholder="Tên vật nuôi" value="${esc(v.TenVatNuoi)}" oninput="livestock[${i}].TenVatNuoi=this.value" />
+          <input type="text" placeholder="Số lượng" value="${esc(v.SoLuong)}" oninput="livestock[${i}].SoLuong=this.value" style="max-width:95px;" />
+          <button type="button" class="btn btn-danger btn-sm" onclick="livestock.splice(${i},1);renderSubRows()">X</button>
+        </div>
+      `).join('');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function collectPayload() {
+      const tenHo = document.getElementById('HGD_TenHo').value.trim().toUpperCase();
+      if (!tenHo) throw new Error('Vui lòng nhập Tên chủ hộ!');
+      const ks = document.getElementById('HoTenNguoiKhaoSat').value.trim();
+      const ksPhone = document.getElementById('DienThoaiNguoiKhaoSat').value.trim();
+      if (!ks || !ksPhone) throw new Error('Vui lòng nhập Họ tên & SĐT người khảo sát!');
+
+      // Auto-suggest missing fields for members before saving
+      const cleanedMembers = members.map((m, idx) => {
+        if (!m.HoTen.trim()) throw new Error(`Thành viên #${idx + 1} chưa nhập Họ tên`);
+        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(m.NgaySinh.trim())) throw new Error(`Thành viên #${idx + 1} (${m.HoTen}) sai định dạng Ngày sinh DD/MM/YYYY`);
+        const copy = { ...m, HoTen: m.HoTen.trim().toUpperCase() };
+        const age = getAge(copy.NgaySinh);
+        if (!copy.NgheNghiep) copy.NgheNghiep = age !== null && age <= 18 ? (age < 6 ? 'Còn nhỏ' : 'Học sinh') : 'Lao động tự do';
+        if (!copy.TinhTrangHonNhan) copy.TinhTrangHonNhan = age !== null && age < 18 ? 'Còn nhỏ' : (copy.QuanHe === 'Chủ hộ' || copy.QuanHe === 'Vợ' || copy.QuanHe === 'Chồng' ? 'Đã kết hôn' : 'Chưa kết hôn');
+        if (!copy.TrinhDoHocVan) copy.TrinhDoHocVan = age !== null && age < 6 ? 'Mầm non' : (age <= 17 ? `Lớp ${Math.max(1, age - 5)}` : '9/12');
+        return copy;
+      });
+
+      const payload = {
+        HoTenNguoiKhaoSat: ks,
+        DienThoaiNguoiKhaoSat: ksPhone,
+        HGD_TenHo: tenHo,
+        HGD_Zalo: document.getElementById('HGD_Zalo').value.trim(),
+        HGD_ToDanPho: document.getElementById('HGD_ToDanPho').value.trim() || 'ấp Long Hậu',
+        HGD_DiaChi: document.getElementById('HGD_DiaChi').value.trim(),
+        ToaDo_X: document.getElementById('ToaDo_X').value ? Number(document.getElementById('ToaDo_X').value) : null,
+        ToaDo_Y: document.getElementById('ToaDo_Y').value ? Number(document.getElementById('ToaDo_Y').value) : null,
+        GhiChu: document.getElementById('GhiChu').value.trim(),
+        TP_HoKhac: document.getElementById('TP_HoKhac').value.trim(),
+        TPKT_HKD_MatHang: document.getElementById('TPKT_HKD_MatHang').value.trim(),
+        TPKT_HKD_Von: document.getElementById('TPKT_HKD_Von').value.trim(),
+        DT_Khac: document.getElementById('DT_Khac').value.trim(),
+        Int_3G: document.getElementById('Int_3G').value.trim(),
+        Int_CapQuang: document.getElementById('Int_CapQuang').value.trim(),
+        Bank_Khac: document.getElementById('Bank_Khac').value.trim(),
+        ThanhVienGiaDinhs: cleanedMembers,
+        CayTrongs: crops.filter(c => c.TenCayTrong.trim()),
+        VatNuois: livestock.filter(v => v.TenVatNuoi.trim()),
+        _savedAt: new Date().toISOString()
+      };
+
+      document.querySelectorAll('.chip[data-key]').forEach(ch => {
+        payload[ch.getAttribute('data-key')] = ch.classList.contains('on');
+      });
+      if (payload.IsSuDungDatONhaODaCoGGN) payload.SuDungDatONhaODaCoGGN = 'Có';
+      return payload;
+    }
+
+    function saveHousehold() {
+      try {
+        saveSettings();
+        const payload = collectPayload();
+        const list = getSavedList();
+        if (editingIndex >= 0 && editingIndex < list.length) {
+          list[editingIndex] = payload;
+          showToast(`Đã cập nhật hộ: ${payload.HGD_TenHo}`);
+        } else {
+          list.push(payload);
+          showToast(`Đã lưu hộ: ${payload.HGD_TenHo}`);
+        }
+        setSavedList(list);
+        resetForm();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function resetForm() {
+      editingIndex = -1;
+      document.getElementById('editingBadge').textContent = '';
+      ['HGD_TenHo','HGD_Zalo','HGD_DiaChi','ToaDo_X','ToaDo_Y','GhiChu','TP_HoKhac','TPKT_HKD_MatHang','TPKT_HKD_Von','DT_Khac','Int_3G','Int_CapQuang','Bank_Khac'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('HGD_ToDanPho').value = 'ấp Long Hậu';
+      document.getElementById('gpsStatus').textContent = 'Bấm "Lấy GPS" khi đứng tại nhà dân (cần HTTPS).';
+      document.querySelectorAll('.chip[data-key]').forEach(ch => ch.classList.remove('on'));
+      members = [];
+      crops = [];
+      livestock = [];
+      addMember();
+      renderSubRows();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function loadForEdit(idx) {
+      const list = getSavedList();
+      const d = list[idx];
+      if (!d) return;
+      editingIndex = idx;
+      document.getElementById('editingBadge').textContent = `Đang sửa #${idx + 1}`;
+      ['HoTenNguoiKhaoSat','DienThoaiNguoiKhaoSat','HGD_TenHo','HGD_Zalo','HGD_ToDanPho','HGD_DiaChi','ToaDo_X','ToaDo_Y','GhiChu','TP_HoKhac','TPKT_HKD_MatHang','TPKT_HKD_Von','DT_Khac','Int_3G','Int_CapQuang','Bank_Khac'].forEach(id => {
+        document.getElementById(id).value = d[id] ?? '';
+      });
+      document.querySelectorAll('.chip[data-key]').forEach(ch => {
+        ch.classList.toggle('on', Boolean(d[ch.getAttribute('data-key')]));
+      });
+      members = JSON.parse(JSON.stringify(d.ThanhVienGiaDinhs || []));
+      if (!members.length) addMember(); else renderMembers();
+      crops = JSON.parse(JSON.stringify(d.CayTrongs || []));
+      livestock = JSON.parse(JSON.stringify(d.VatNuois || []));
+      renderSubRows();
+      switchTab('form');
+    }
+
+    function deleteSaved(idx) {
+      if (!confirm('Xóa hộ này khỏi danh sách?')) return;
+      const list = getSavedList();
+      list.splice(idx, 1);
+      setSavedList(list);
+      renderSavedList();
+    }
+
+    function renderSavedList() {
+      const list = getSavedList();
+      const box = document.getElementById('savedListContainer');
+      if (!list.length) {
+        box.innerHTML = '<p class="muted">Chưa có hộ nào được lưu.</p>';
+        return;
+      }
+      box.innerHTML = list.map((d, i) => `
+        <div class="saved-item">
+          <h3>${i + 1}. ${esc(d.HGD_TenHo)} <span class="muted">(${(d.ThanhVienGiaDinhs||[]).length} TV)</span></h3>
+          <div class="muted">SĐT: ${esc(d.HGD_Zalo || '-')} | Tổ: ${esc(d.HGD_ToDanPho)}</div>
+          <div class="muted">ĐC: ${esc(d.HGD_DiaChi || '-')}</div>
+          <div class="muted">GPS: ${d.ToaDo_X && d.ToaDo_Y ? `${d.ToaDo_X}, ${d.ToaDo_Y}` : 'Chưa lấy'}</div>
+          <div class="saved-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadForEdit(${i})">Sửa</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSaved(${i})">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportJSON() {
+      const list = getSavedList();
+      if (!list.length) { showToast('Chưa có dữ liệu để xuất'); return; }
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      a.href = url;
+      a.download = `khao_sat_${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã tải xuống ${list.length} hộ!`);
+    }
+
+    async function copyJSON() {
+      const list = getSavedList();
+      if (!list.length) { showToast('Chưa có dữ liệu để copy'); return; }
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(list, null, 2));
+        showToast(`Đã copy JSON của ${list.length} hộ!`);
+      } catch {
+        showToast('Không copy được, hãy dùng nút Tải file JSON');
+      }
+    }
+
+    function clearAllSaved() {
+      const list = getSavedList();
+      if (!list.length) return;
+      if (!confirm(`Xóa sạch toàn bộ ${list.length} hộ đã lưu trên điện thoại?`)) return;
+      setSavedList([]);
+      renderSavedList();
+      showToast('Đã xóa sạch danh sách');
+    }
+
+    loadSettings();
+    setSavedList(getSavedList());
+    addMember();
+  </script>
+</body>
+</html>
