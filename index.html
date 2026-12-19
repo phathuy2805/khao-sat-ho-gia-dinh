@@ -15,7 +15,6 @@
       --primary-dark: #1d4ed8;
       --success: #16a34a;
       --danger: #dc2626;
-      --warn: #d97706;
       --radius: 12px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -54,7 +53,7 @@
       cursor: pointer;
     }
     .pill-btn.active { background: var(--primary); border-color: var(--primary); }
-    main { max-width: 680px; margin: 0 auto; padding: 12px; }
+    main { max-width: 720px; margin: 0 auto; padding: 12px; }
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -73,6 +72,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+    .sub-group {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .sub-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0 0 8px 0;
     }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
@@ -91,6 +104,8 @@
       outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+    input.invalid { border-color: var(--danger) !important; background: #fef2f2 !important; }
+    .err-msg { color: var(--danger); font-size: 12px; margin-top: 3px; font-weight: 600; }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -115,7 +130,7 @@
       padding: 7px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: #f8fafc;
+      background: #fff;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
@@ -131,8 +146,9 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       background: #f8fafc;
+      scroll-margin-top: 66px;
     }
     .member-hdr {
       display: flex;
@@ -141,13 +157,9 @@
       margin-bottom: 8px;
       font-weight: 700;
       font-size: 14px;
+      gap: 6px;
     }
-    .gps-box {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .gps-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .gps-box input { flex: 1; min-width: 110px; }
     .muted { color: var(--muted); font-size: 12px; }
     details summary {
@@ -212,7 +224,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <main id="viewForm">
-    <!-- Người khảo sát (lưu tự động) -->
+    <!-- Người khảo sát -->
     <div class="card">
       <div class="card-title">
         <span>Người khảo sát (tự nhớ)</span>
@@ -230,9 +242,9 @@
       </div>
     </div>
 
-    <!-- Mục I: Thông tin hộ -->
+    <!-- Mục I: Thông tin chung hộ gia đình -->
     <div class="card">
-      <div class="card-title">I. Thông tin chủ hộ &amp; Vị trí</div>
+      <div class="card-title">I. Thông tin chung hộ gia đình</div>
       <div class="row">
         <div class="field">
           <label>Tên chủ hộ <span class="req">*</span></label>
@@ -253,7 +265,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Địa chỉ (Số nhà, đường, ấp) <span class="req">*</span></label>
+          <label>Số nhà, đường, ấp <span class="req">*</span></label>
           <input type="text" id="HGD_DiaChi" placeholder="Số nhà / Đường..." />
           <div class="chips">
             <span class="chip" onclick="appendAddr('Ấp Long Hậu, xã Cần Giuộc, tỉnh Tây Ninh')">+ Ấp Long Hậu, Cần Giuộc</span>
@@ -276,69 +288,106 @@
       </div>
     </div>
 
-    <!-- Mục II: Thành viên gia đình -->
+    <!-- Mục II: Diện chính sách -->
     <div class="card">
-      <div class="card-title">
-        <span>II. Thành viên gia đình</span>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="copyHeadToFirstMember()">Lấy tên Chủ hộ</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="addMember()">+ Thêm TV</button>
+      <div class="card-title">II. Diện chính sách</div>
+      <div class="field">
+        <div class="chips">
+          <span class="chip" data-key="TP_HoNgheo" onclick="toggleChip(this)">Hộ nghèo</span>
+          <span class="chip" data-key="TP_HoCanNgheo" onclick="toggleChip(this)">Hộ cận nghèo</span>
+          <span class="chip" data-key="TP_HoNeoDon" onclick="toggleChip(this)">Hộ neo đơn</span>
+          <span class="chip" data-key="TP_HoChinhSach" onclick="toggleChip(this)">Hộ chính sách</span>
         </div>
       </div>
-      <div id="membersContainer"></div>
+      <div class="field">
+        <label>Đối tượng khác</label>
+        <input type="text" id="TP_HoKhac" placeholder="Ghi rõ nếu có" />
+      </div>
     </div>
 
-    <!-- Mục III: Diện chính sách & Kinh tế -->
+    <!-- Mục III: Thành phần kinh tế hộ gia đình -->
     <div class="card">
       <details>
-        <summary><span>III. Diện chính sách &amp; Kinh tế (Bấm để mở)</span><span class="muted">Tùy chọn</span></summary>
-        <div class="field">
-          <label>Diện chính sách</label>
-          <div class="chips" id="policyChips">
-            <span class="chip" data-key="TP_HoNgheo" onclick="toggleChip(this)">Hộ nghèo</span>
-            <span class="chip" data-key="TP_HoCanNgheo" onclick="toggleChip(this)">Hộ cận nghèo</span>
-            <span class="chip" data-key="TP_HoNeoDon" onclick="toggleChip(this)">Hộ neo đơn</span>
-            <span class="chip" data-key="TP_HoChinhSach" onclick="toggleChip(this)">Hộ chính sách</span>
+        <summary><span>III. Thành phần kinh tế hộ gia đình</span><span class="muted">Mở / Thu gọn</span></summary>
+
+        <div class="sub-group">
+          <div class="sub-group-title">1. Doanh nghiệp</div>
+          <div class="row">
+            <div class="field"><label>Số lượng công nhân</label><input type="text" id="TPKT_DN_SLCongNhan" placeholder="VD: 10" /></div>
+            <div class="field"><label>Vốn</label><input type="text" id="TPKT_DN_Von" placeholder="Tỷ/Triệu đồng" /></div>
+          </div>
+          <div class="field"><label>Mặt hàng kinh doanh</label><input type="text" id="TPKT_DN_MatHang" placeholder="Ngành nghề / mặt hàng" /></div>
+          <div class="chips">
+            <span class="chip" data-key="TPKT_DN_IsPM" onclick="toggleChip(this)">Dùng phần mềm QL</span>
+            <span class="chip" data-key="TPKT_DN_IsHoaDonDienTu" onclick="toggleChip(this)">Hóa đơn điện tử</span>
+            <span class="chip" data-key="TPKT_DN_IsSanThuongMai" onclick="toggleChip(this)">Sàn TMĐT</span>
           </div>
         </div>
-        <div class="field">
-          <label>Đối tượng khác</label>
-          <input type="text" id="TP_HoKhac" placeholder="Khác (nếu có)" />
+
+        <div class="sub-group">
+          <div class="sub-group-title">2. Hộ kinh doanh cá thể</div>
+          <div class="row">
+            <div class="field"><label>Mặt hàng</label><input type="text" id="TPKT_HKD_MatHang" placeholder="Tạp hóa, ăn uống..." /></div>
+            <div class="field"><label>Vốn</label><input type="text" id="TPKT_HKD_Von" placeholder="Số vốn" /></div>
+          </div>
+          <div class="chips">
+            <span class="chip" data-key="TPKT_HKD_IsHoaDon" onclick="toggleChip(this)">Có hóa đơn / chứng từ</span>
+          </div>
         </div>
-        <div class="row">
+
+        <div class="sub-group">
+          <div class="sub-group-title">3. Khách sạn / Nhà trọ / Lưu trú</div>
+          <div class="field"><label>Số lượng phòng</label><input type="text" id="TPKT_KS_SoLuongPhong" placeholder="VD: 12" /></div>
+          <div class="chips">
+            <span class="chip" data-key="TPKT_KS_IsPMKhaiBao" onclick="toggleChip(this)">PM khai báo lưu trú</span>
+            <span class="chip" data-key="TPKT_KS_IsPMQuanLy" onclick="toggleChip(this)">PM quản lý phòng</span>
+            <span class="chip" data-key="TPKT_KS_IsSuDungMaQRThanhToan" onclick="toggleChip(this)">Mã QR thanh toán</span>
+            <span class="chip" data-key="TPKT_KS_IsGioiThieuSpOnline" onclick="toggleChip(this)">Giới thiệu SP online</span>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <div class="sub-group-title">4. Nông nghiệp, Cây trồng, Vật nuôi &amp; Sản phẩm</div>
+          <div class="chips" style="margin-bottom:8px;">
+            <span class="chip" data-key="NN_ToHopTac" onclick="toggleChip(this)">Tham gia Tổ hợp tác / HTX</span>
+          </div>
+          <div class="row">
+            <div class="field"><label>Diện tích tham gia THT</label><input type="text" id="NN_ToHopTac_DienTich" placeholder="VD: 5000 m2" /></div>
+            <div class="field"><label>Nông nghiệp khác</label><input type="text" id="NN_Khac" placeholder="Ghi rõ nếu có" /></div>
+          </div>
           <div class="field">
-            <label>Hộ KD - Mặt hàng</label>
-            <input type="text" id="TPKT_HKD_MatHang" placeholder="Tạp hóa, ăn uống..." />
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;">Cây trồng</label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addSubRow('crops')">+ Cây trồng</button>
+            </div>
+            <div id="cropsContainer"></div>
           </div>
           <div class="field">
-            <label>Hộ KD - Vốn</label>
-            <input type="text" id="TPKT_HKD_Von" placeholder="Số vốn (nếu có)" />
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;">Vật nuôi</label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addSubRow('livestock')">+ Vật nuôi</button>
+            </div>
+            <div id="livestockContainer"></div>
           </div>
-        </div>
-        <div class="field">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <label style="margin:0;">Cây trồng</label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addSubRow('crops')">+ Cây trồng</button>
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;">Sản phẩm OCOP / Nông sản</label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addSubRow('products')">+ Sản phẩm</button>
+            </div>
+            <div id="productsContainer"></div>
           </div>
-          <div id="cropsContainer"></div>
-        </div>
-        <div class="field">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <label style="margin:0;">Vật nuôi</label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addSubRow('livestock')">+ Vật nuôi</button>
-          </div>
-          <div id="livestockContainer"></div>
         </div>
       </details>
     </div>
 
-    <!-- Mục IV: Công nghệ số -->
+    <!-- Mục IV: Khả năng sử dụng thiết bị công nghệ số, chuyển đổi số -->
     <div class="card">
-      <details>
-        <summary><span>IV. Thiết bị &amp; Chuyển đổi số (Bấm để mở)</span><span class="muted">Chọn nhanh</span></summary>
-        <div class="field">
-          <label>Điện thoại thông minh (chọn nhiều)</label>
-          <div class="chips" id="phoneChips">
+      <details open>
+        <summary><span>IV. Thiết bị công nghệ số, chuyển đổi số</span><span class="muted">Mở / Thu gọn</span></summary>
+
+        <div class="sub-group">
+          <div class="sub-group-title">1. Điện thoại thông minh</div>
+          <div class="chips">
             <span class="chip" data-key="DT_Iphone" onclick="toggleChip(this)">iPhone</span>
             <span class="chip" data-key="DT_Samsung" onclick="toggleChip(this)">Samsung</span>
             <span class="chip" data-key="DT_Oppo" onclick="toggleChip(this)">Oppo</span>
@@ -347,75 +396,116 @@
           </div>
           <input type="text" id="DT_Khac" placeholder="Hãng khác (Realme, Nokia...)" style="margin-top:6px;" />
         </div>
-        <div class="row">
-          <div class="field">
-            <label>Internet 3G/4G (số lượng/mạng)</label>
-            <input type="text" id="Int_3G" placeholder="VD: 2" />
+
+        <div class="sub-group">
+          <div class="sub-group-title">2. Kết nối Internet</div>
+          <div class="row">
+            <div class="field"><label>3G/4G/5G (số thuê bao)</label><input type="text" id="Int_3G" placeholder="VD: 2" /></div>
+            <div class="field"><label>Cáp quang (nhà mạng)</label><input type="text" id="Int_CapQuang" placeholder="VNPT / Viettel / FPT" /></div>
           </div>
-          <div class="field">
-            <label>Cáp quang</label>
-            <input type="text" id="Int_CapQuang" placeholder="VNPT / Viettel / FPT" />
-          </div>
-        </div>
-        <div class="chips" style="margin-bottom:10px;">
-          <span class="chip" data-key="Int_Wifi" onclick="toggleChip(this)">Có Wifi</span>
-          <span class="chip" data-key="Int_IsChiaSe" onclick="toggleChip(this)">Chia sẻ Wifi</span>
-        </div>
-        <div class="field">
-          <label>Mạng xã hội</label>
+          <div class="field"><label>Gói cước đang dùng</label><input type="text" id="Int_GoiCuoc" placeholder="VD: 165k/tháng" /></div>
           <div class="chips">
-            <span class="chip" data-key="MXH_Zalo" onclick="toggleChip(this)">Zalo</span>
+            <span class="chip" data-key="Int_Wifi" onclick="toggleChip(this)">Có sử dụng Wifi</span>
+            <span class="chip" data-key="Int_IsChiaSe" onclick="toggleChip(this)">Có chia sẻ Wifi cộng đồng</span>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <div class="sub-group-title">3. Mạng xã hội</div>
+          <div class="chips">
             <span class="chip" data-key="MXH_Facebook" onclick="toggleChip(this)">Facebook</span>
-            <span class="chip" data-key="MXH_Tiktok" onclick="toggleChip(this)">TikTok</span>
+            <span class="chip" data-key="MXH_Zalo" onclick="toggleChip(this)">Zalo</span>
             <span class="chip" data-key="MXH_Instagram" onclick="toggleChip(this)">Instagram</span>
+            <span class="chip" data-key="MXH_Tiktok" onclick="toggleChip(this)">TikTok</span>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <div class="field"><label>MXH khác</label><input type="text" id="MXH_Khac" placeholder="YouTube, Telegram..." /></div>
+            <div class="field"><label>Số TV sử dụng</label><input type="text" id="MXH_SoLuongThanhVienSuDung" placeholder="VD: 3" /></div>
           </div>
         </div>
-        <div class="field">
-          <label>Mua sắm online</label>
-          <div class="chips">
-            <span class="chip" data-key="MS_IsNhuCau" onclick="toggleChip(this)">Có nhu cầu</span>
+
+        <div class="sub-group">
+          <div class="sub-group-title">4. Mua sắm trực tuyến &amp; Khó khăn</div>
+          <div class="chips" style="margin-bottom:6px;">
+            <span class="chip" data-key="MS_IsNhuCau" onclick="toggleChip(this)">Có nhu cầu mua sắm online</span>
             <span class="chip" data-key="MS_Shopee" onclick="toggleChip(this)">Shopee</span>
             <span class="chip" data-key="MS_Lazada" onclick="toggleChip(this)">Lazada</span>
             <span class="chip" data-key="MS_Tiki" onclick="toggleChip(this)">Tiki</span>
+            <span class="chip" data-key="MS_Sendo" onclick="toggleChip(this)">Sendo</span>
           </div>
+          <div class="row">
+            <div class="field"><label>Sàn khác</label><input type="text" id="MS_Khac" placeholder="TikTok Shop..." /></div>
+            <div class="field"><label>Số TV mua sắm</label><input type="text" id="MS_SoLuongThanhVienSuDung" placeholder="VD: 2" /></div>
+          </div>
+          <label style="margin-top:6px;">Khó khăn khi mua sắm online</label>
+          <div class="chips">
+            <span class="chip" data-key="KK_KoBiet" onclick="toggleChip(this)">Không biết sử dụng</span>
+            <span class="chip" data-key="KK_NoiBan" onclick="toggleChip(this)">Không biết nơi bán</span>
+            <span class="chip" data-key="KK_KemChatLuong" onclick="toggleChip(this)">Lo kém chất lượng</span>
+            <span class="chip" data-key="KK_GiaoHang" onclick="toggleChip(this)">Khó khăn giao hàng</span>
+          </div>
+          <input type="text" id="KK_Khac" placeholder="Khó khăn khác..." style="margin-top:6px;" />
         </div>
-        <div class="field">
-          <label>Ngân hàng</label>
+
+        <div class="sub-group">
+          <div class="sub-group-title">5. Tài khoản ngân hàng &amp; Thanh toán điện tử</div>
           <div class="chips">
             <span class="chip" data-key="Bank_Agribank" onclick="toggleChip(this)">Agribank</span>
-            <span class="chip" data-key="Bank_Sacombank" onclick="toggleChip(this)">Sacombank</span>
-            <span class="chip" data-key="Bank_Vietcombank" onclick="toggleChip(this)">Vietcombank</span>
             <span class="chip" data-key="Bank_BIDV" onclick="toggleChip(this)">BIDV</span>
             <span class="chip" data-key="Bank_Vietinbank" onclick="toggleChip(this)">Vietinbank</span>
+            <span class="chip" data-key="Bank_Eximbank" onclick="toggleChip(this)">Eximbank</span>
+            <span class="chip" data-key="Bank_Vietcombank" onclick="toggleChip(this)">Vietcombank</span>
+            <span class="chip" data-key="Bank_Sacombank" onclick="toggleChip(this)">Sacombank</span>
           </div>
-          <input type="text" id="Bank_Khac" placeholder="Ngân hàng khác (MB, ACB...)" style="margin-top:6px;" />
-        </div>
-        <div class="field">
-          <label>Thanh toán điện tử &amp; Kỹ năng số</label>
+          <div class="row" style="margin-top:6px;">
+            <div class="field"><label>Ngân hàng khác</label><input type="text" id="Bank_Khac" placeholder="MB, ACB, Techcombank..." /></div>
+            <div class="field"><label>Số TV có TK NH</label><input type="text" id="Bank_SoLuongThanhVienSuDung" placeholder="VD: 2" /></div>
+          </div>
+          <label style="margin-top:6px;">Ví / Thanh toán điện tử</label>
           <div class="chips">
             <span class="chip" data-key="ThanhToan_QRcode" onclick="toggleChip(this)">QR Code</span>
-            <span class="chip" data-key="ThanhToan_Momo" onclick="toggleChip(this)">MoMo</span>
             <span class="chip" data-key="ThanhToan_Zalo" onclick="toggleChip(this)">ZaloPay</span>
             <span class="chip" data-key="ThanhToan_VNPay" onclick="toggleChip(this)">VNPay</span>
-            <span class="chip" data-key="WW_TaiKhoan" onclick="toggleChip(this)">Có TK DVC</span>
-            <span class="chip" data-key="WW_TimKiem" onclick="toggleChip(this)">Biết tìm kiếm</span>
-            <span class="chip" data-key="WW_SuDungGoogleMap" onclick="toggleChip(this)">Google Map</span>
-            <span class="chip" data-key="Yte_SSK" onclick="toggleChip(this)">Sổ SKĐT</span>
+            <span class="chip" data-key="ThanhToan_Viettel" onclick="toggleChip(this)">Viettel Money</span>
+            <span class="chip" data-key="ThanhToan_Momo" onclick="toggleChip(this)">MoMo</span>
+            <span class="chip" data-key="ThanhToan_VNPT" onclick="toggleChip(this)">VNPT Money</span>
           </div>
+          <div class="row" style="margin-top:6px;">
+            <div class="field"><label>Thanh toán khác</label><input type="text" id="ThanhToan_Khac" placeholder="Khác..." /></div>
+            <div class="field"><label>Số TV dùng TTĐT</label><input type="text" id="ThanhToan_SoLuongThanhVienSuDung" placeholder="VD: 2" /></div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <div class="sub-group-title">6. Web / Dịch vụ công / Bản đồ &amp; Y tế số</div>
+          <div class="chips" style="margin-bottom:6px;">
+            <span class="chip" data-key="WW_TaiKhoan" onclick="toggleChip(this)">Có TK Dịch vụ công</span>
+            <span class="chip" data-key="WW_TimKiem" onclick="toggleChip(this)">Biết tìm kiếm thông tin</span>
+            <span class="chip" data-key="WW_GiaoDich" onclick="toggleChip(this)">Biết giao dịch trực tuyến</span>
+            <span class="chip" data-key="WW_SuDungGoogleMap" onclick="toggleChip(this)">Sử dụng Google Map</span>
+            <span class="chip" data-key="WW_BietGuiDinhVi" onclick="toggleChip(this)">Biết gửi định vị</span>
+          </div>
+          <div class="chips">
+            <span class="chip" data-key="Yte_VNHealth" onclick="toggleChip(this)">VNHealth</span>
+            <span class="chip" data-key="Yte_NCOV" onclick="toggleChip(this)">NCOV</span>
+            <span class="chip" data-key="Yte_Bluzone" onclick="toggleChip(this)">PC-Covid/Bluezone</span>
+            <span class="chip" data-key="Yte_SSK" onclick="toggleChip(this)">Sổ sức khỏe ĐT</span>
+          </div>
+          <input type="text" id="Yte_Khac" placeholder="Ứng dụng y tế khác..." style="margin-top:6px;" />
         </div>
       </details>
     </div>
 
-    <!-- Mục V, VI, VII: Nước, Đất, Rác -->
+    <!-- Mục V: Thông tin khác -->
     <div class="card">
-      <details>
-        <summary><span>V. Nước sạch, Đất ở, Rác thải (Bấm để mở)</span><span class="muted">Chọn nhanh</span></summary>
+      <details open>
+        <summary><span>V. Thông tin khác (Nước, Đất ở, Rác thải)</span><span class="muted">Mở / Thu gọn</span></summary>
         <div class="field">
           <label>Nước sinh hoạt</label>
           <div class="chips">
-            <span class="chip" data-key="SuDungNuocCapNuocTapTrung" onclick="toggleChip(this)">Nước máy tập trung</span>
+            <span class="chip" data-key="SuDungNuocCapNuocTapTrung" onclick="toggleChip(this)">Cấp nước tập trung</span>
             <span class="chip" data-key="SuDungNuocSinhHoatGiengKhoan" onclick="toggleChip(this)">Giếng khoan</span>
-            <span class="chip" data-key="SuDungCongTrinhXuLyNuocHoGiaDinh" onclick="toggleChip(this)">Có xử lý nước</span>
+            <span class="chip" data-key="SuDungCongTrinhXuLyNuocHoGiaDinh" onclick="toggleChip(this)">Công trình xử lý nước HGĐ</span>
           </div>
         </div>
         <div class="field">
@@ -430,17 +520,29 @@
           <div class="chips">
             <span class="chip" data-key="CoDangKyThuGom" onclick="toggleChip(this)">Có đăng ký thu gom</span>
             <span class="chip" data-key="KhongDangKyThuGomRac_CamKetTuXuLy" onclick="toggleChip(this)">Không ĐK - Cam kết tự xử lý</span>
+            <span class="chip" data-key="KhongDangKyThuGomRac_KhongCamKetTuXuLy" onclick="toggleChip(this)">Không ĐK - Không cam kết</span>
           </div>
         </div>
       </details>
+    </div>
+
+    <!-- Mục VI: Thành viên gia đình -->
+    <div class="card">
+      <div class="card-title">
+        <span>VI. Thành viên gia đình</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyHeadToFirstMember()">Lấy tên Chủ hộ</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addMember(null, true)">+ Thêm TV</button>
+        </div>
+      </div>
+      <div id="membersContainer"></div>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="addMember(null, true)">+ Thêm thành viên mới</button>
     </div>
   </main>
 
   <main id="viewList" class="hidden">
     <div class="card">
-      <div class="card-title">
-        <span>Danh sách hộ đã lưu trên điện thoại</span>
-      </div>
+      <div class="card-title"><span>Danh sách hộ đã lưu trên điện thoại</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
         <button type="button" class="btn btn-success" onclick="exportJSON()">Tải file JSON</button>
         <button type="button" class="btn btn-primary" onclick="copyJSON()">Copy JSON</button>
@@ -462,6 +564,40 @@
     let members = [];
     let crops = [];
     let livestock = [];
+    let products = [];
+
+    const TEXT_FIELD_IDS = [
+      'HoTenNguoiKhaoSat', 'DienThoaiNguoiKhaoSat',
+      'HGD_TenHo', 'HGD_Zalo', 'HGD_ToDanPho', 'HGD_DiaChi', 'ToaDo_X', 'ToaDo_Y', 'GhiChu',
+      'TP_HoKhac',
+      'TPKT_DN_SLCongNhan', 'TPKT_DN_MatHang', 'TPKT_DN_Von',
+      'TPKT_HKD_MatHang', 'TPKT_HKD_Von',
+      'TPKT_KS_SoLuongPhong',
+      'NN_ToHopTac_DienTich', 'NN_Khac',
+      'DT_Khac', 'Int_3G', 'Int_CapQuang', 'Int_GoiCuoc',
+      'MXH_Khac', 'MXH_SoLuongThanhVienSuDung',
+      'MS_Khac', 'MS_SoLuongThanhVienSuDung',
+      'KK_Khac',
+      'Bank_Khac', 'Bank_SoLuongThanhVienSuDung',
+      'ThanhToan_Khac', 'ThanhToan_SoLuongThanhVienSuDung',
+      'Yte_Khac'
+    ];
+
+    const MEMBER_SKILLS = [
+      ['VNeIDMucDo2', 'VNeID mức 2'],
+      ['CoThamGiaNhomZaloCNS', 'Nhóm Zalo CNS'],
+      ['BietSuDungDVCQG', 'DVC Quốc gia'],
+      ['BietGuiPAKN', 'Gửi PAKN'],
+      ['BietThanhToaHDTrucTuyen', 'TT hóa đơn online'],
+      ['BietMuaSamTrenSanDienTu', 'Mua sắm sàn TMĐT'],
+      ['CoSuDungTayNinhSmart', 'Tây Ninh Smart'],
+      ['BietSuDungTienIchSo', 'Tiện ích số'],
+      ['CoCaiDatVssID', 'Cài đặt VssID'],
+      ['BietSuDungVssID', 'Sử dụng VssID'],
+      ['BietSuDungVNeID', 'Sử dụng VNeID'],
+      ['BietSuDungCongCuSoCoBan', 'Công cụ số cơ bản'],
+      ['DuocPhoBienVaCamKetTuanThuBoQuyTacUngXuMXH', 'Quy tắc ứng xử MXH']
+    ];
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -516,10 +652,7 @@
 
     function getGPS() {
       const st = document.getElementById('gpsStatus');
-      if (!navigator.geolocation) {
-        st.textContent = 'Trình duyệt không hỗ trợ GPS.';
-        return;
-      }
+      if (!navigator.geolocation) { st.textContent = 'Trình duyệt không hỗ trợ GPS.'; return; }
       st.textContent = 'Đang lấy tọa độ GPS...';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -528,9 +661,7 @@
           st.textContent = `Đã lấy GPS (sai số ~${Math.round(pos.coords.accuracy)}m)`;
           showToast('Đã lấy tọa độ GPS!');
         },
-        (err) => {
-          st.textContent = 'Lỗi lấy GPS: ' + err.message + ' (Kiểm tra quyền Vị trí & HTTPS)';
-        },
+        (err) => { st.textContent = 'Lỗi lấy GPS: ' + err.message + ' (Kiểm tra quyền Vị trí & HTTPS)'; },
         { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
     }
@@ -542,16 +673,41 @@
       else el.value = digits;
     }
 
+    function isValidDateVN(dob) {
+      const m = String(dob || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!m) return false;
+      const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+      const curYear = new Date().getFullYear();
+      if (y < 1900 || y > curYear) return false;
+      if (mo < 1 || mo > 12) return false;
+      const maxDay = new Date(y, mo, 0).getDate();
+      return d >= 1 && d <= maxDay;
+    }
+
+    function validateDobEl(el, idx) {
+      const val = el.value.trim();
+      const errEl = document.getElementById(`dobErr_${idx}`);
+      if (!val) {
+        el.classList.remove('invalid');
+        if (errEl) errEl.textContent = '';
+        return true;
+      }
+      const ok = isValidDateVN(val);
+      el.classList.toggle('invalid', !ok);
+      if (errEl) errEl.textContent = ok ? '' : 'Ngày sinh không hợp lệ (đúng dạng DD/MM/YYYY, tháng 01-12)';
+      return ok;
+    }
+
     function getAge(dob) {
-      const m = String(dob || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      if (!m) return null;
-      return new Date().getFullYear() - Number(m[3]);
+      if (!isValidDateVN(dob)) return null;
+      const y = Number(dob.split('/')[2]);
+      return new Date().getFullYear() - y;
     }
 
     function suggestForMember(idx) {
       const m = members[idx];
       const age = getAge(m.NgaySinh);
-      if (age === null) { showToast('Nhập Ngày sinh DD/MM/YYYY trước'); return; }
+      if (age === null) { showToast('Nhập Ngày sinh hợp lệ DD/MM/YYYY trước'); return; }
       const q = (m.QuanHe || '').toLowerCase();
       if (!m.NgheNghiep) {
         if (age < 6) m.NgheNghiep = 'Còn nhỏ';
@@ -574,8 +730,8 @@
       showToast('Đã gợi ý Nghề / Hôn nhân / Học vấn');
     }
 
-    function addMember(preset) {
-      members.push(preset || {
+    function addMember(preset, shouldScroll) {
+      const obj = preset || {
         HoTen: '',
         NgaySinh: '',
         GioiTinh: 'Nam',
@@ -590,9 +746,21 @@
         IsTaiKhoan: false,
         IsSmartphone: false,
         ThamGiaBHYT: true,
-        DaThamGiaDaoTaoNghe: false
-      });
+        DaThamGiaDaoTaoNghe: false,
+        ChiTietDaoTaoNghe: ''
+      };
+      MEMBER_SKILLS.forEach(([k]) => { if (obj[k] === undefined) obj[k] = false; });
+      members.push(obj);
       renderMembers();
+      if (shouldScroll) {
+        const idx = members.length - 1;
+        const el = document.getElementById(`memberBox_${idx}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const nameInput = el.querySelector('input[data-role="mem-name"]');
+          if (nameInput) setTimeout(() => nameInput.focus({ preventScroll: true }), 350);
+        }
+      }
     }
 
     function copyHeadToFirstMember() {
@@ -620,9 +788,15 @@
       members.forEach((m, i) => {
         const div = document.createElement('div');
         div.className = 'member-box';
+        div.id = `memberBox_${i}`;
+        const dobValid = !m.NgaySinh || isValidDateVN(m.NgaySinh);
+        const skillsHtml = MEMBER_SKILLS.map(([k, lbl]) =>
+          `<span class="chip ${m[k]?'on':''}" onclick="updateMemberField(${i},'${k}',!members[${i}].${k});this.classList.toggle('on')">${lbl}</span>`
+        ).join('');
+
         div.innerHTML = `
           <div class="member-hdr">
-            <span>Thành viên #${i + 1} (${m.QuanHe || 'TV'})</span>
+            <span>Thành viên #${i + 1} (${esc(m.QuanHe || 'TV')})</span>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn btn-outline btn-sm" onclick="suggestForMember(${i})">Gợi ý theo tuổi</button>
               ${members.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeMember(${i})">Xóa</button>` : ''}
@@ -631,11 +805,12 @@
           <div class="row">
             <div class="field">
               <label>Họ tên <span class="req">*</span></label>
-              <input type="text" value="${esc(m.HoTen)}" oninput="updateMemberField(${i},'HoTen',this.value)" placeholder="Họ và tên" />
+              <input type="text" data-role="mem-name" value="${esc(m.HoTen)}" oninput="updateMemberField(${i},'HoTen',this.value)" placeholder="Họ và tên" />
             </div>
             <div class="field">
               <label>Ngày sinh (DD/MM/YYYY) <span class="req">*</span></label>
-              <input type="tel" value="${esc(m.NgaySinh)}" oninput="formatDobInput(this);updateMemberField(${i},'NgaySinh',this.value)" placeholder="16/06/1980" />
+              <input type="tel" class="${dobValid?'':'invalid'}" value="${esc(m.NgaySinh)}" oninput="formatDobInput(this);updateMemberField(${i},'NgaySinh',this.value);validateDobEl(this,${i})" onblur="validateDobEl(this,${i})" placeholder="16/06/1980" />
+              <div class="err-msg" id="dobErr_${i}">${dobValid?'':'Ngày sinh không hợp lệ (tháng 01-12)'}</div>
             </div>
           </div>
           <div class="row">
@@ -696,7 +871,15 @@
             <span class="chip ${m.IsSmartphone?'on':''}" onclick="updateMemberField(${i},'IsSmartphone',!members[${i}].IsSmartphone);this.classList.toggle('on')">Có Smartphone</span>
             <span class="chip ${m.IsTaiKhoan?'on':''}" onclick="updateMemberField(${i},'IsTaiKhoan',!members[${i}].IsTaiKhoan);this.classList.toggle('on')">Có VNeID/TK</span>
             <span class="chip ${m.ThamGiaBHYT?'on':''}" onclick="updateMemberField(${i},'ThamGiaBHYT',!members[${i}].ThamGiaBHYT);this.classList.toggle('on')">Có BHYT</span>
+            <span class="chip ${m.DaThamGiaDaoTaoNghe?'on':''}" onclick="updateMemberField(${i},'DaThamGiaDaoTaoNghe',!members[${i}].DaThamGiaDaoTaoNghe);this.classList.toggle('on')">Đã đào tạo nghề</span>
           </div>
+          <div class="field" style="margin-top:6px;">
+            <input type="text" value="${esc(m.ChiTietDaoTaoNghe)}" oninput="updateMemberField(${i},'ChiTietDaoTaoNghe',this.value)" placeholder="Chi tiết đào tạo nghề (nếu có)" />
+          </div>
+          <details style="margin-top:8px;">
+            <summary style="font-size:13px;"><span>13 kỹ năng chuyển đổi số (bấm mở)</span><span class="muted">Tùy chọn</span></summary>
+            <div class="chips">${skillsHtml}</div>
+          </details>
         `;
         box.appendChild(div);
       });
@@ -704,25 +887,34 @@
 
     function addSubRow(type, preset) {
       if (type === 'crops') crops.push(preset || { TenCayTrong: '', DienTich: '', SoLuong: '' });
-      else livestock.push(preset || { TenVatNuoi: '', DienTich: '', SoLuong: '' });
+      else if (type === 'livestock') livestock.push(preset || { TenVatNuoi: '', DienTich: '', SoLuong: '' });
+      else products.push(preset || { TenSanPham: '', IsThamGiaSan: false, IsApDungKHKT: false });
       renderSubRows();
     }
 
     function renderSubRows() {
-      const cBox = document.getElementById('cropsContainer');
-      cBox.innerHTML = crops.map((c, i) => `
+      document.getElementById('cropsContainer').innerHTML = crops.map((c, i) => `
         <div style="display:flex;gap:6px;margin-bottom:6px;">
           <input type="text" placeholder="Tên cây" value="${esc(c.TenCayTrong)}" oninput="crops[${i}].TenCayTrong=this.value" />
           <input type="text" placeholder="Diện tích" value="${esc(c.DienTich)}" oninput="crops[${i}].DienTich=this.value" style="max-width:95px;" />
+          <input type="text" placeholder="SL" value="${esc(c.SoLuong)}" oninput="crops[${i}].SoLuong=this.value" style="max-width:70px;" />
           <button type="button" class="btn btn-danger btn-sm" onclick="crops.splice(${i},1);renderSubRows()">X</button>
         </div>
       `).join('');
-      const lBox = document.getElementById('livestockContainer');
-      lBox.innerHTML = livestock.map((v, i) => `
+      document.getElementById('livestockContainer').innerHTML = livestock.map((v, i) => `
         <div style="display:flex;gap:6px;margin-bottom:6px;">
           <input type="text" placeholder="Tên vật nuôi" value="${esc(v.TenVatNuoi)}" oninput="livestock[${i}].TenVatNuoi=this.value" />
-          <input type="text" placeholder="Số lượng" value="${esc(v.SoLuong)}" oninput="livestock[${i}].SoLuong=this.value" style="max-width:95px;" />
+          <input type="text" placeholder="Diện tích" value="${esc(v.DienTich)}" oninput="livestock[${i}].DienTich=this.value" style="max-width:95px;" />
+          <input type="text" placeholder="SL" value="${esc(v.SoLuong)}" oninput="livestock[${i}].SoLuong=this.value" style="max-width:70px;" />
           <button type="button" class="btn btn-danger btn-sm" onclick="livestock.splice(${i},1);renderSubRows()">X</button>
+        </div>
+      `).join('');
+      document.getElementById('productsContainer').innerHTML = products.map((p, i) => `
+        <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;flex-wrap:wrap;">
+          <input type="text" placeholder="Tên sản phẩm" value="${esc(p.TenSanPham)}" oninput="products[${i}].TenSanPham=this.value" style="flex:1;min-width:140px;" />
+          <span class="chip ${p.IsThamGiaSan?'on':''}" onclick="products[${i}].IsThamGiaSan=!products[${i}].IsThamGiaSan;this.classList.toggle('on')">Lên sàn</span>
+          <span class="chip ${p.IsApDungKHKT?'on':''}" onclick="products[${i}].IsApDungKHKT=!products[${i}].IsApDungKHKT;this.classList.toggle('on')">KHKT</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="products.splice(${i},1);renderSubRows()">X</button>
         </div>
       `).join('');
     }
@@ -737,12 +929,18 @@
       const ks = document.getElementById('HoTenNguoiKhaoSat').value.trim();
       const ksPhone = document.getElementById('DienThoaiNguoiKhaoSat').value.trim();
       if (!ks || !ksPhone) throw new Error('Vui lòng nhập Họ tên & SĐT người khảo sát!');
+      if (!document.getElementById('HGD_DiaChi').value.trim()) throw new Error('Vui lòng nhập Địa chỉ!');
 
-      // Auto-suggest missing fields for members before saving
       const cleanedMembers = members.map((m, idx) => {
         if (!m.HoTen.trim()) throw new Error(`Thành viên #${idx + 1} chưa nhập Họ tên`);
-        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(m.NgaySinh.trim())) throw new Error(`Thành viên #${idx + 1} (${m.HoTen}) sai định dạng Ngày sinh DD/MM/YYYY`);
-        const copy = { ...m, HoTen: m.HoTen.trim().toUpperCase() };
+        if (!isValidDateVN(m.NgaySinh)) {
+          throw new Error(`Thành viên #${idx + 1} (${m.HoTen}) có Ngày sinh "${m.NgaySinh}" không hợp lệ (cần đúng DD/MM/YYYY, tháng 01-12)`);
+        }
+        const cleanPhone = String(m.DienThoai || '').replace(/\D/g, '');
+        if (cleanPhone && !/^0\d{9}$/.test(cleanPhone)) {
+          throw new Error(`Thành viên #${idx + 1} (${m.HoTen}) có SĐT "${cleanPhone}" không đủ 10 số bắt đầu bằng 0`);
+        }
+        const copy = { ...m, HoTen: m.HoTen.trim().toUpperCase(), DienThoai: cleanPhone };
         const age = getAge(copy.NgaySinh);
         if (!copy.NgheNghiep) copy.NgheNghiep = age !== null && age <= 18 ? (age < 6 ? 'Còn nhỏ' : 'Học sinh') : 'Lao động tự do';
         if (!copy.TinhTrangHonNhan) copy.TinhTrangHonNhan = age !== null && age < 18 ? 'Còn nhỏ' : (copy.QuanHe === 'Chủ hộ' || copy.QuanHe === 'Vợ' || copy.QuanHe === 'Chồng' ? 'Đã kết hôn' : 'Chưa kết hôn');
@@ -751,27 +949,24 @@
       });
 
       const payload = {
-        HoTenNguoiKhaoSat: ks,
-        DienThoaiNguoiKhaoSat: ksPhone,
-        HGD_TenHo: tenHo,
-        HGD_Zalo: document.getElementById('HGD_Zalo').value.trim(),
-        HGD_ToDanPho: document.getElementById('HGD_ToDanPho').value.trim() || 'ấp Long Hậu',
-        HGD_DiaChi: document.getElementById('HGD_DiaChi').value.trim(),
-        ToaDo_X: document.getElementById('ToaDo_X').value ? Number(document.getElementById('ToaDo_X').value) : null,
-        ToaDo_Y: document.getElementById('ToaDo_Y').value ? Number(document.getElementById('ToaDo_Y').value) : null,
-        GhiChu: document.getElementById('GhiChu').value.trim(),
-        TP_HoKhac: document.getElementById('TP_HoKhac').value.trim(),
-        TPKT_HKD_MatHang: document.getElementById('TPKT_HKD_MatHang').value.trim(),
-        TPKT_HKD_Von: document.getElementById('TPKT_HKD_Von').value.trim(),
-        DT_Khac: document.getElementById('DT_Khac').value.trim(),
-        Int_3G: document.getElementById('Int_3G').value.trim(),
-        Int_CapQuang: document.getElementById('Int_CapQuang').value.trim(),
-        Bank_Khac: document.getElementById('Bank_Khac').value.trim(),
         ThanhVienGiaDinhs: cleanedMembers,
         CayTrongs: crops.filter(c => c.TenCayTrong.trim()),
         VatNuois: livestock.filter(v => v.TenVatNuoi.trim()),
+        SanPhams: products.filter(p => p.TenSanPham.trim()),
         _savedAt: new Date().toISOString()
       };
+
+      TEXT_FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'ToaDo_X' || id === 'ToaDo_Y') {
+          payload[id] = el.value ? Number(el.value) : null;
+        } else if (id === 'HGD_TenHo') {
+          payload[id] = tenHo;
+        } else {
+          payload[id] = el.value.trim();
+        }
+      });
 
       document.querySelectorAll('.chip[data-key]').forEach(ch => {
         payload[ch.getAttribute('data-key')] = ch.classList.contains('on');
@@ -802,15 +997,17 @@
     function resetForm() {
       editingIndex = -1;
       document.getElementById('editingBadge').textContent = '';
-      ['HGD_TenHo','HGD_Zalo','HGD_DiaChi','ToaDo_X','ToaDo_Y','GhiChu','TP_HoKhac','TPKT_HKD_MatHang','TPKT_HKD_Von','DT_Khac','Int_3G','Int_CapQuang','Bank_Khac'].forEach(id => {
-        document.getElementById(id).value = '';
+      TEXT_FIELD_IDS.forEach(id => {
+        if (id === 'HoTenNguoiKhaoSat' || id === 'DienThoaiNguoiKhaoSat') return;
+        const el = document.getElementById(id);
+        if (el) el.value = id === 'HGD_ToDanPho' ? 'ấp Long Hậu' : '';
       });
-      document.getElementById('HGD_ToDanPho').value = 'ấp Long Hậu';
       document.getElementById('gpsStatus').textContent = 'Bấm "Lấy GPS" khi đứng tại nhà dân (cần HTTPS).';
       document.querySelectorAll('.chip[data-key]').forEach(ch => ch.classList.remove('on'));
       members = [];
       crops = [];
       livestock = [];
+      products = [];
       addMember();
       renderSubRows();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -822,8 +1019,9 @@
       if (!d) return;
       editingIndex = idx;
       document.getElementById('editingBadge').textContent = `Đang sửa #${idx + 1}`;
-      ['HoTenNguoiKhaoSat','DienThoaiNguoiKhaoSat','HGD_TenHo','HGD_Zalo','HGD_ToDanPho','HGD_DiaChi','ToaDo_X','ToaDo_Y','GhiChu','TP_HoKhac','TPKT_HKD_MatHang','TPKT_HKD_Von','DT_Khac','Int_3G','Int_CapQuang','Bank_Khac'].forEach(id => {
-        document.getElementById(id).value = d[id] ?? '';
+      TEXT_FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = d[id] ?? '';
       });
       document.querySelectorAll('.chip[data-key]').forEach(ch => {
         ch.classList.toggle('on', Boolean(d[ch.getAttribute('data-key')]));
@@ -832,6 +1030,7 @@
       if (!members.length) addMember(); else renderMembers();
       crops = JSON.parse(JSON.stringify(d.CayTrongs || []));
       livestock = JSON.parse(JSON.stringify(d.VatNuois || []));
+      products = JSON.parse(JSON.stringify(d.SanPhams || []));
       renderSubRows();
       switchTab('form');
     }
@@ -847,10 +1046,7 @@
     function renderSavedList() {
       const list = getSavedList();
       const box = document.getElementById('savedListContainer');
-      if (!list.length) {
-        box.innerHTML = '<p class="muted">Chưa có hộ nào được lưu.</p>';
-        return;
-      }
+      if (!list.length) { box.innerHTML = '<p class="muted">Chưa có hộ nào được lưu.</p>'; return; }
       box.innerHTML = list.map((d, i) => `
         <div class="saved-item">
           <h3>${i + 1}. ${esc(d.HGD_TenHo)} <span class="muted">(${(d.ThanhVienGiaDinhs||[]).length} TV)</span></h3>
